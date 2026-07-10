@@ -104,6 +104,17 @@ function toEvalCase(raw: RawInstance): EvalCase {
     };
   });
 
+  // ORACLE-CEILING gold sessions (additive; only oracle.ts reads it). Select the
+  // haystack sessions whose id is in answer_session_ids — LongMemEval guarantees
+  // answer_session_ids ⊆ haystack_session_ids (verified 24/24 on the n=24 sample)
+  // — and carry their ALREADY-RENDERED text (the exact string a retriever would
+  // have to return to be perfect). Order preserved as chronological haystack
+  // order, not answer_session_ids order, so it matches how sessions were ingested.
+  const goldIds = new Set(raw.answer_session_ids);
+  const goldContext: string[] = history
+    .filter((_, i) => goldIds.has(raw.haystack_session_ids[i] ?? ""))
+    .map((h) => h.conversation);
+
   return {
     id: raw.question_id,
     history,
@@ -111,6 +122,7 @@ function toEvalCase(raw: RawInstance): EvalCase {
     gold: raw.answer,
     category: raw.question_type,
     isAbstention: raw.question_id.endsWith("_abs"),
+    goldContext,
   };
 }
 

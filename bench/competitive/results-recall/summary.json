@@ -1,0 +1,18 @@
+[
+  {
+    "system": "iranti-next:recall",
+    "dataset": "longmemeval-s",
+    "track": "H",
+    "runs": 1,
+    "scores": [
+      0.16666666666666666
+    ],
+    "mean": 0.16666666666666666,
+    "variance": 0,
+    "readerModel": "claude-sonnet-5",
+    "readerPromptRef": "longmemeval/src/generation/run_generation.py::prepare_prompt@main",
+    "judgeModel": "claude-sonnet-5",
+    "judgePromptRef": "longmemeval/src/evaluation/evaluate_qa.py::get_anscheck_prompt@main",
+    "timestamp": "2026-07-06T03:39:48.994Z"
+  }
+]

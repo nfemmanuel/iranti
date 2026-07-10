@@ -206,6 +206,14 @@ export interface EvalCase {
   // True for LongMemEval "_abs" abstention cases: the correct behavior is to
   // decline, and the judge uses the abstention-override prompt.
   isAbstention?: boolean;
+  // ORACLE-CEILING support (additive, optional; ignored by every adapter and by
+  // the normal runner). The subset of `history` the dataset marks as the GOLD
+  // sessions for this question — i.e. LongMemEval's `answer_session_ids` mapped
+  // to their already-rendered session text. Feeding exactly these to the shared
+  // reader simulates PERFECT retrieval (LongMemEval's own "oracle-session"
+  // setting), isolating the reasoning ceiling from the retrieval bottleneck.
+  // Only oracle.ts reads it; a memory-system adapter never sees it.
+  goldContext?: string[];
 }
 
 export interface Dataset {

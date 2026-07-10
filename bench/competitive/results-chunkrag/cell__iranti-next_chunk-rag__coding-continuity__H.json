@@ -1,0 +1,52 @@
+{
+  "system": "iranti-next:chunk-rag",
+  "dataset": "coding-continuity",
+  "track": "H",
+  "readerModel": "claude-sonnet-5",
+  "readerPromptRef": "longmemeval/src/generation/run_generation.py::prepare_prompt@main",
+  "judgeModel": "claude-sonnet-5",
+  "judgePromptRef": "longmemeval/src/evaluation/evaluate_qa.py::get_anscheck_prompt@main",
+  "results": [
+    {
+      "runIndex": 0,
+      "questions": [
+        {
+          "questionId": "cc-01-orm-choice",
+          "score": 1,
+          "composedAnswer": "Drizzle — it won out over Prisma because you needed raw SQL escape hatches for the reporting queries, and Prisma's query engine binary was causing problems in your Docker builds. That's the final call, no more relitigating it.",
+          "goldAnswer": "Drizzle (chosen over Prisma)"
+        },
+        {
+          "questionId": "cc-02-logging-library",
+          "score": 1,
+          "composedAnswer": "Application logs on the billing-service go through **pino** — it was chosen over winston and plain structured console output because of its performance advantages and compatibility with the pino-JSON format that your log aggregator already expects from most other services. This is set as the standard with no per-service custom wrappers.",
+          "goldAnswer": "pino"
+        },
+        {
+          "questionId": "cc-03-retry-limit",
+          "score": 1,
+          "composedAnswer": "The retry limit is **3 attempts**, using exponential backoff starting at 250ms and doubling with each attempt, before giving up and dead-lettering the event.\n\nThis was the number product signed off on after the incident review (the earlier unbounded retry approach was scrapped because it made an outage worse by hammering an already-struggling endpoint). Since it's tied to that sign-off, don't bump it back up without checking with product again.",
+          "goldAnswer": "3 (exponential backoff starting at 250ms)"
+        },
+        {
+          "questionId": "cc-04-auth-provider",
+          "score": 1,
+          "composedAnswer": "Clerk — specifically the `user.created` webhook event from Clerk, which seeds your local users table.",
+          "goldAnswer": "Clerk"
+        },
+        {
+          "questionId": "cc-05-select-star-constraint",
+          "score": 1,
+          "composedAnswer": "Yes — for reporting queries in billing-service, **never use `SELECT *`**. Always explicitly list the columns you need.\n\nThis isn't just a style preference: compliance flagged this exact issue during the ledger-service audit last quarter, when a schema change silently pulled in a PII column that got exported without anyone reviewing it. To prevent a repeat, every reporting query must spell out its columns explicitly, no exceptions.\n\nA couple of related notes that apply to your new revenue-by-region report:\n\n- **Drizzle over raw query builder usage**: Drizzle was chosen specifically because it lets you drop down to raw parameterized SQL for these reporting queries rather than fighting an abstraction that might obscure column selection — so lean into writing explicit parameterized SQL here.\n- **Logging**: Route logging through **pino**, consistent with the rest of billing-service.\n\nSo for the revenue-by-region report: write it as explicit, parameterized SQL listing every column you actually need, and log via pino as usual.",
+          "goldAnswer": "never use SELECT * in reporting queries — must explicitly list columns"
+        },
+        {
+          "questionId": "cc-06-idempotency-approach",
+          "score": 1,
+          "composedAnswer": "Here's the full picture from your notes on this:\n\n**What didn't work:** Your first pass used a unique constraint alone on the request ID column. Under concurrent retries, two requests could both pass the existence check before either one's insert actually committed — so double-charges still slipped through under load.\n\n**What's actually working now:** An idempotency-key table combined with a row-level lock acquired via `SELECT ... FOR UPDATE` before the charge logic runs. The key expires after 24 hours. This is committed and live.\n\nTwo implementation details worth keeping in mind since they're specific to this service: it's built on **Drizzle** (not Prisma) as the ORM, and logging goes through **pino**. So if you're writing the `SELECT ... FOR UPDATE` query or adding log statements around the charge logic, keep those two things in mind for syntax/conventions.",
+          "goldAnswer": "idempotency-key table with a row-level lock (SELECT ... FOR UPDATE) before charging, key expires after 24 hours — the earlier unique-constraint-only approach failed under concurrent retries"
+        }
+      ]
+    }
+  ]
+}

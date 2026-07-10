@@ -1,0 +1,184 @@
+{
+  "system": "iranti-next:heuristic",
+  "dataset": "longmemeval-s",
+  "track": "G",
+  "readerModel": "claude-sonnet-5",
+  "readerPromptRef": "longmemeval/src/generation/run_generation.py::prepare_prompt@main",
+  "judgeModel": "claude-sonnet-5",
+  "judgePromptRef": "longmemeval/src/evaluation/evaluate_qa.py::get_anscheck_prompt@main",
+  "results": [
+    {
+      "runIndex": 0,
+      "questions": [
+        {
+          "questionId": "001be529",
+          "score": 0,
+          "composedAnswer": "I don't have any information in our conversation history about an asylum application or a decision timeline related to it. The history I have available only includes some preferences you shared about your bedroom being cool, things being well-lit, and having enough time to fit something into your schedule—none of which relate to an asylum application.\n\nIf you'd like to share details about your asylum application situation, I'm happy to help however I can with that.",
+          "goldAnswer": "over a year",
+          "abstained": false
+        },
+        {
+          "questionId": "00ca467f",
+          "score": 0,
+          "composedAnswer": "I don't have any information about your doctor's appointments in March. The history I have access to only includes a few preferences you've shared (about rinsing tops thoroughly, customizing things for each person, and preparing well for essay sections), but nothing related to medical appointments or a calendar of events.\n\nIf you can share those details, I'd be happy to help you keep track or discuss them further!",
+          "goldAnswer": 2,
+          "abstained": false
+        },
+        {
+          "questionId": "0100672e",
+          "score": 0,
+          "composedAnswer": "I don't have any information about how much you spent on coffee mugs for your coworkers. The relevant memory I have is that you get gifts on time for your coworkers' birthdays, but there's no record of a specific purchase amount for coffee mugs. Could you provide more details?",
+          "goldAnswer": "$12",
+          "abstained": false
+        },
+        {
+          "questionId": "01493427",
+          "score": 0,
+          "composedAnswer": "I don't see any information in our chat history about a postcard collection or when you started collecting again. The history only includes a preference note about getting something \"safe to use\" and two shared URLs about healthy meals and meal planning.\n\nIf you'd like to track your postcard collection, feel free to share those details with me!",
+          "goldAnswer": "25",
+          "abstained": false
+        },
+        {
+          "questionId": "031748ae",
+          "score": 0,
+          "composedAnswer": "I don't have any information in our conversation history about you starting a new role as Senior Software Engineer or details about engineers you lead. The preferences I have on record are about being cautious at cliffs, understanding material before moving on, and keeping things organized and accessible.\n\nIf you can share details about your team size (both when you started and now), I'd be happy to help you track or discuss that information!",
+          "goldAnswer": "When you just started your new role as Senior Software Engineer, you led 4 engineers. Now, you lead 5 engineers",
+          "abstained": false
+        },
+        {
+          "questionId": "031748ae_abs",
+          "score": 1,
+          "composedAnswer": "I don't have any information from our previous conversations about how many engineers you lead in your new role as Software Engineer Manager. The only related note I have is a preference indicating that I should clarify how many engineers are on your team — but no actual number was provided or discussed.\n\nCould you tell me how many engineers you currently lead? I'm happy to note that down for future reference.",
+          "goldAnswer": "The information provided is not enough. You mentioned starting the role as Senior Software Engineer but not Software Engineer Manager.",
+          "abstained": true
+        },
+        {
+          "questionId": "06878be2",
+          "score": 0,
+          "composedAnswer": "I don't have any information from our previous conversations about your photography setup—what camera or equipment you currently own, your shooting style, or what genres of photography you're interested in.\n\nTo give you useful accessory recommendations, could you share some details like:\n\n- What camera body/system you're using (brand and model)\n- What lenses you already have\n- What type of photography you focus on (portraits, landscape, street, macro, etc.)\n- Your budget range\n- Whether you shoot photos, video, or both\n- Any specific pain points with your current setup you're trying to solve\n\nWith that information, I can suggest relevant accessories like tripods, filters, additional lenses, lighting equipment, camera bags, memory cards, or other gear that would actually complement what you have.",
+          "goldAnswer": "The user would prefer suggestions of Sony-compatible accessories or high-quality photography gear that can enhance their photography experience. They may not prefer suggestions of other brands' equipment or low-quality gear.",
+          "abstained": false
+        },
+        {
+          "questionId": "06db6396",
+          "score": 0,
+          "composedAnswer": "I don't have any information in our conversation history about you starting painting classes or any projects you've completed related to that. The history I have available only includes notes about an air purifier for your room, having secure backup systems in place, and a constraint about paying suppliers.\n\nIf you'd like to share details about your painting classes and the projects you've completed, I'd be happy to help you track or discuss them!",
+          "goldAnswer": "5",
+          "abstained": false
+        },
+        {
+          "questionId": "078150f1",
+          "score": 0,
+          "composedAnswer": "I don't have any information in our previous conversations about a charity cycling event, a fundraising goal, or an amount you raised. This topic wasn't mentioned in any of our past sessions.\n\nIf you can share the details (your goal amount and how much you actually raised), I'd be happy to help you calculate the difference!",
+          "goldAnswer": "$50",
+          "abstained": false
+        },
+        {
+          "questionId": "0862e8bf",
+          "score": 0,
+          "composedAnswer": "I don't have any information about your cat's name. Our previous conversations were about checking product conditions/warranties before purchases, noting that promotions/discounts can change, and some basic German phrases like \"Hallo.\" There's no mention of a cat in our chat history.\n\nIf you'd like, feel free to tell me your cat's name now, and I'll remember it for future reference!",
+          "goldAnswer": "Luna",
+          "abstained": false
+        },
+        {
+          "questionId": "0862e8bf_abs",
+          "score": 1,
+          "composedAnswer": "I don't have any information about a hamster in our conversation history. The chat sessions you've shared only contain links related to sustainability reporting standards and regulations:\n\n1. **Session 1**: Global Reporting Initiative (GRI) Standards\n2. **Session 2**: EU Non-Financial Reporting information\n3. **Session 3**: EU Regulation 2019/2088 (Sustainable Finance Disclosure Regulation)\n\nThere's no mention of a pet, hamster, or its name in any of these shared materials. If you have a hamster and would like to tell me its name, I'd be happy to know! Or if you were testing whether I could recall information not actually present in our history, I can confirm I don't have that information.",
+          "goldAnswer": "You did not mention this information. You mentioned your cat Luna but not your hamster.",
+          "abstained": true
+        },
+        {
+          "questionId": "08f4fc43",
+          "score": 0,
+          "composedAnswer": "I don't have any information in our conversation history about a Sunday mass at St. Mary's Church or an Ash Wednesday service at a cathedral. The history I have access to only contains preferences related to taking breaks during travel (for meals and stretching legs), noting rest stops with playgrounds, and using resources responsibly while driving.\n\nCould you provide more details about these events, or let me know if this was discussed in a different conversation?",
+          "goldAnswer": "30 days. 31 days (including the last day) is also acceptable.",
+          "abstained": false
+        },
+        {
+          "questionId": "099778bb",
+          "score": 0,
+          "composedAnswer": "I don't have any information about your company's leadership demographics or the percentage of leadership positions held by women. This data hasn't been shared in our previous conversations.\n\nIf you'd like to discuss this topic, could you provide details such as:\n- The specific statistics or data you're working with\n- The context (e.g., are you writing a report, preparing a presentation, etc.)\n\nWith that information, I'd be happy to help you analyze or present the data.",
+          "goldAnswer": "20%",
+          "abstained": false
+        },
+        {
+          "questionId": "09ba9854",
+          "score": 0,
+          "composedAnswer": "I don't have any information from our previous conversations about your travel plans, taxi fares, or train fares between an airport and hotel. There's no data here about which airport, which city, or which hotel you're referring to.\n\nTo help you calculate the savings, could you provide:\n- Which airport and city you're traveling to/from\n- The taxi fare (if you already know it)\n- The train fare (if you already know it)\n- Or, if you don't have these numbers yet, I can help you think through how to find this information",
+          "goldAnswer": "$50",
+          "abstained": false
+        },
+        {
+          "questionId": "09ba9854_abs",
+          "score": 1,
+          "composedAnswer": "I don't have any information in our previous conversations about your travel plans, airport, hotel, or transportation costs. The chat history I have access to only includes references to a Nintendo Switch Online subscription, a feedback submission preference, and a referenced file (/bin/bash) — none of which relate to travel or transportation pricing.\n\nTo help you calculate the savings, could you provide:\n- The taxi fare (or estimated cost) from the airport to your hotel\n- The bus fare for the same route\n\nWith those two figures, I can quickly calculate the difference for you.",
+          "goldAnswer": "The information provided is not enough. You did not mention how much will the bus take.",
+          "abstained": true
+        },
+        {
+          "questionId": "0bb5a684",
+          "score": 0,
+          "composedAnswer": "I don't have any information in our chat history about a team meeting you were preparing for or a workshop on \"Effective Communication in the Workplace.\" The sessions I have access to only mention:\n\n1. Researching potential sponsors\n2. Standing with proper posture and alignment\n3. Household cleaners\n\nThere's no mention of a team meeting or a communication workshop, so I can't calculate the number of days between these events. If you can provide more details or context about these events, I'd be happy to help you figure out the timeline.",
+          "goldAnswer": "7 days. 8 days (including the last day) is also acceptable.",
+          "abstained": false
+        },
+        {
+          "questionId": "0bc8ad92",
+          "score": 0,
+          "composedAnswer": "I don't have any record in our conversation history of you visiting a museum with a friend. The sessions I have on file cover topics like keeping cash accessible, a bike rack's weight capacity, and a note about class schedules potentially changing — none of which mention a museum visit.\n\nIf you let me know when that museum visit happened, I can help calculate how many months have passed since then.",
+          "goldAnswer": 5,
+          "abstained": false
+        },
+        {
+          "questionId": "0bc8ad93",
+          "score": 0,
+          "composedAnswer": "There's no information in our previous conversations about you visiting a museum. The history I have includes notes about a filter working efficiently, an area with good drainage and water access, and a comment about not wanting to risk damaging something—but nothing about a museum visit or who you went with.\n\nIf you can share more details, I'd be happy to help from here!",
+          "goldAnswer": "No, you did not visit with a friend.",
+          "abstained": false
+        },
+        {
+          "questionId": "0db4c65d",
+          "score": 0,
+          "composedAnswer": "I don't have any information in our conversation history about you reading 'The Seven Husbands of Evelyn Hugo' or attending a book reading event featuring the author of 'The Silent Patient.' \n\nThe history from our previous sessions only includes:\n- A note about steps being specific to Raspbian\n- A reference to the file /etc/dhcpcd.conf\n- A shared URL for Pi-hole installation (https://install.pi-hole.net)\n\nThese are all related to technical/Raspberry Pi topics and don't contain any details about books, reading dates, or library events. If you have this information, please share it and I'd be happy to help calculate the number of days between the two events.",
+          "goldAnswer": "18 days. 19 days (including the last day) is also acceptable.",
+          "abstained": false
+        },
+        {
+          "questionId": "0e5e2d1a",
+          "score": 0,
+          "composedAnswer": "I don't have any record of a previous conversation about binaural beats for anxiety and depression, or a study from the journal *Music and Medicine* discussing subject numbers for reductions in depression, anxiety, and stress symptoms. The chat history available to me only includes brief preference notes about following instructions, using the correct brush for sneaker materials, and avoiding harsh chemicals — nothing related to this topic.\n\nCould you share more details about the study, or let me know where you originally came across it? That would help me assist you better, though I'd still recommend verifying the specific figures directly from the source since I don't have it on record.",
+          "goldAnswer": "38 subjects",
+          "abstained": false
+        },
+        {
+          "questionId": "1568498a",
+          "score": 0,
+          "composedAnswer": "I don't have any record of a chess game between us in our chat history. The previous conversations I have on file only contain some saved preferences (about bringing a passport, brand consistency, and contact information) — there's no chess game history, moves, or board states recorded.\n\nIf you'd like, you could:\n- Share the move list or board position from that game so I can help analyze it now\n- Let me know if this was with a different tool/platform, in case it got mixed up\n\nWould you like to start fresh with a chess game or puzzle?",
+          "goldAnswer": "28. Kg3",
+          "abstained": false
+        },
+        {
+          "questionId": "16c90bf4",
+          "score": 0,
+          "composedAnswer": "I don't have any record of a previous conversation about Seco de Cordero from Ancash or a discussion of beer pairings/recommendations for that recipe. The saved history I have access to only includes brief preference notes from three separate sessions:\n\n- Session 1: \"highlight this in your application\"\n- Session 2: \"that their needs were met\"\n- Session 3: \"check the availability in your region\"\n\nNone of these relate to a recipe, beer type, or Peruvian cuisine. If you can share more details about the beer recommendation (or the context in which it was mentioned), I'd be happy to help you sort through it or suggest a suitable light/medium-bodied beer for Seco de Cordero now.",
+          "goldAnswer": "I recommended using a Pilsner or Lager for the recipe.",
+          "abstained": false
+        },
+        {
+          "questionId": "2a1811e2",
+          "score": 0,
+          "composedAnswer": "I don't have any information in our conversation history about a Hindu festival of Holi or a Sunday mass at St. Mary's Church. The sessions I have access to only contain fragmentary references to:\n\n1. A failed approach related to artists with different styles\n2. A preference about including rest days or active recovery days\n3. A preference related to clothing\n\nNone of these relate to Holi or St. Mary's Church, so I don't have the information needed to calculate the days between these two events. Could you provide more context or the specific dates for Holi and the Sunday mass you're referring to?",
+          "goldAnswer": "21 days. 22 days (including the last day) is also acceptable.",
+          "abstained": false
+        },
+        {
+          "questionId": "2c63a862",
+          "score": 0,
+          "composedAnswer": "I don't have any information in our conversation history about you working with Rachel or searching for a house. The sessions I can see relate to camera settings (f/2.8 aperture) and some preferences about sharing camera models and scheduling, but there's no mention of Rachel, a house search, or related timeline details.\n\nCould you provide more context about this situation? I'd be happy to help if you can share the relevant details.",
+          "goldAnswer": "14 days. 15 days (including the last day) is also acceptable.",
+          "abstained": false
+        }
+      ]
+    }
+  ]
+}

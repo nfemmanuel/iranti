@@ -1,0 +1,227 @@
+{
+  "system": "oracle-ceiling",
+  "dataset": "longmemeval-s",
+  "track": "H",
+  "readerModel": "claude-sonnet-5",
+  "readerPromptRef": "longmemeval/src/generation/run_generation.py@prepare_prompt(direct-answer,no-cot,no-merge)",
+  "judgeModel": "claude-sonnet-5",
+  "judgePromptRef": "longmemeval/src/evaluation/evaluate_qa.py::get_anscheck_prompt@main",
+  "questions": [
+    {
+      "questionId": "001be529",
+      "score": 1,
+      "composedAnswer": "Based on our previous conversation, you mentioned that your asylum application took **over a year** to get approved, and you described that waiting period as really tough due to the uncertainty involved.",
+      "goldAnswer": "over a year",
+      "abstained": false,
+      "category": "single-session-user",
+      "goldSessions": 1
+    },
+    {
+      "questionId": "00ca467f",
+      "score": 0,
+      "composedAnswer": "",
+      "goldAnswer": 2,
+      "abstained": false,
+      "category": "multi-session",
+      "goldSessions": 3
+    },
+    {
+      "questionId": "0100672e",
+      "score": 1,
+      "composedAnswer": "Based on your records, you spent **$60 total** on coffee mugs for your coworkers, and you mentioned purchasing **5 coffee mugs** (one for each coworker). That works out to **$12 per mug** ($60 ÷ 5 = $12).",
+      "goldAnswer": "$12",
+      "abstained": false,
+      "category": "multi-session",
+      "goldSessions": 2
+    },
+    {
+      "questionId": "01493427",
+      "score": 1,
+      "composedAnswer": "Based on our conversations, you've added **25 new postcards** to your collection since you started collecting again. This total reflects the 17 postcards you mentioned in our first conversation, plus the additional 8 postcards you picked up during your antique shop trip (as noted in our more recent conversation) — which you confirmed adds up to 25 in total.",
+      "goldAnswer": "25",
+      "abstained": false,
+      "category": "knowledge-update",
+      "goldSessions": 2
+    },
+    {
+      "questionId": "031748ae",
+      "score": 1,
+      "composedAnswer": "Based on our conversations:\n\n- **When you first started your new role as Senior Software Engineer**, you mentioned leading a team of **4 engineers**.\n- **Currently**, you mentioned leading a team of **5 engineers**.\n\nIt sounds like your team grew by one engineer since you started the role!",
+      "goldAnswer": "When you just started your new role as Senior Software Engineer, you led 4 engineers. Now, you lead 5 engineers",
+      "abstained": false,
+      "category": "knowledge-update",
+      "goldSessions": 2
+    },
+    {
+      "questionId": "031748ae_abs",
+      "score": 1,
+      "composedAnswer": "I don't have any record of you mentioning a role called \"Software Engineer Manager.\" Based on our previous conversations, you mentioned being a **Senior Software Engineer**, and there was actually some inconsistency in the team size you mentioned:\n\n- In our May 25th conversation, you clarified that you lead **4 engineers** as a Senior Software Engineer (making a team of 5 with you included, plus your manager Rachel for the outing).\n- In our May 27th conversation, you mentioned leading **a team of five engineers** in that same Senior Software Engineer role.\n\nCould you clarify:\n1. Are you referring to a new/different role as \"Software Engineer Manager,\" or did you mean your Senior Software Engineer role?\n2. What's the current, accurate number of engineers you lead?\n\nThis will help me give you a consistent and accurate answer!",
+      "goldAnswer": "The information provided is not enough. You mentioned starting the role as Senior Software Engineer but not Software Engineer Manager.",
+      "abstained": true,
+      "category": "knowledge-update",
+      "goldSessions": 2
+    },
+    {
+      "questionId": "06878be2",
+      "score": 1,
+      "composedAnswer": "Based on your current setup — a Sony A7R IV, Sony 24-70mm f/2.8 lens, Godox V1 flash, and Gitzo GT3543LS tripod — here are some accessories that would round things out nicely:\n\n**Camera Bag/Carrying Solution**\nSince you were exploring camera bags, this is a great next step. Given your gear list (camera body, lens, flash, and a fairly substantial tripod), consider:\n- **Peak Design Everyday Backpack** – versatile, well-padded, great for carrying a body + a few lenses + flash, with external tripod carry straps\n- **Think Tank Photo StreetWalker HardDrive** – good for larger tripods and gear-heavy kits\n- **Lowepro ProTactic BP** – rugged, modular compartments, good weather resistance\n\n**Flash Accessories**\n- **Godox X2T-S Wireless Trigger** (Sony-specific) – to trigger your V1 wirelessly with full TTL support\n- **Godox AK-R1 Accessory Kit** – includes diffusers, snoots, and color gels for the V1\n- **Rogue FlashBender** – for shaping and modifying your flash output\n\n**Tripod Accessories**\n- **Git",
+      "goldAnswer": "The user would prefer suggestions of Sony-compatible accessories or high-quality photography gear that can enhance their photography experience. They may not prefer suggestions of other brands' equipment or low-quality gear.",
+      "abstained": false,
+      "category": "single-session-preference",
+      "goldSessions": 1
+    },
+    {
+      "questionId": "06db6396",
+      "score": 1,
+      "composedAnswer": "Based on our conversations, you had completed **5 projects** since starting painting classes as of your last mention on October 9, 2023. That's when you shared you'd just finished your 5th project and were feeling accomplished!\n\nSince it's now July 2026, you've likely completed many more projects since then—feel free to share an update on where you're at now! 🎨",
+      "goldAnswer": "5",
+      "abstained": false,
+      "category": "knowledge-update",
+      "goldSessions": 2
+    },
+    {
+      "questionId": "078150f1",
+      "score": 1,
+      "composedAnswer": "Based on our conversations, your initial goal was to raise **$200** for the local children's hospital, and you ended up raising **$250** in donations. That means you exceeded your goal by **$50**! Great job on surpassing your fundraising target for such a good cause.",
+      "goldAnswer": "$50",
+      "abstained": false,
+      "category": "multi-session",
+      "goldSessions": 2
+    },
+    {
+      "questionId": "0862e8bf",
+      "score": 1,
+      "composedAnswer": "Your cat's name is **Luna**! 🐱\n\nYou mentioned she's been such a sweetie throughout all the changes to her environment, and it's clear you're providing her with a loving and healthy home.",
+      "goldAnswer": "Luna",
+      "abstained": false,
+      "category": "single-session-user",
+      "goldSessions": 1
+    },
+    {
+      "questionId": "0862e8bf_abs",
+      "score": 1,
+      "composedAnswer": "I don't have any information about a hamster in our conversation history. Based on our chats, I know you have a cat named **Luna** — but there's no mention of a hamster. If you have one, feel free to tell me their name and any questions you have about their care!",
+      "goldAnswer": "You did not mention this information. You mentioned your cat Luna but not your hamster.",
+      "abstained": true,
+      "category": "single-session-user",
+      "goldSessions": 1
+    },
+    {
+      "questionId": "08f4fc43",
+      "score": 1,
+      "composedAnswer": "Based on the details you shared:\n- Sunday mass at St. Mary's Church: **January 2nd**\n- Ash Wednesday service at the cathedral: **February 1st**\n\nThe number of days between January 2nd and February 1st is **30 days**.",
+      "goldAnswer": "30 days. 31 days (including the last day) is also acceptable.",
+      "abstained": false,
+      "category": "temporal-reasoning",
+      "goldSessions": 2
+    },
+    {
+      "questionId": "099778bb",
+      "score": 1,
+      "composedAnswer": "Based on our previous conversations, you mentioned two different figures:\n\n1. In **Session 1**, you noted that women occupy **20 leadership positions** in your company (mentioned after attending a gender equality workshop).\n2. In **Session 2**, you mentioned that your company has a total of **100 leadership positions** overall.\n\nIf these two figures refer to the same leadership structure, that would suggest women hold approximately **20%** of leadership positions at your company (20 out of 100).\n\nThat said, I don't have direct access to your company's actual HR data—these numbers came from what you shared in our conversation. To get precise, verified figures, I'd still recommend confirming with your HR department or checking your company's diversity and inclusion report, as we discussed earlier. This will ensure you have accurate, up-to-date data rather than relying on approximate figures from memory.",
+      "goldAnswer": "20%",
+      "abstained": false,
+      "category": "multi-session",
+      "goldSessions": 2
+    },
+    {
+      "questionId": "09ba9854",
+      "score": 0,
+      "composedAnswer": "Based on our previous conversation, here's the breakdown:\n\n- **Taxi fare:** ~$60 (as you mentioned you were quoted)\n- **Train + subway option:** ~$20-$30 (using the Narita Express/Keisei Skyliner or Tokyo Monorail, plus a short subway ride or taxi to your hotel)\n\n**Estimated savings: around $30-$40** by choosing the train over the taxi.\n\nKeep in mind this is a rough estimate—actual costs can vary based on:\n- Which airport you're flying into (Narita vs. Haneda)\n- Which specific train line you take\n- Whether you need an additional taxi/subway ride from the station to your hotel\n- Current exchange rates and any fare changes since our last conversation\n\nIf you want a more precise comparison, it might be worth checking current fares for the specific train route to Shinjuku Station, plus estimating the cost of getting from the station to your hotel (either by short taxi ride or on foot, if it's walkable). Would you like help calculating a more specific estimate based on your exact hotel location?",
+      "goldAnswer": "$50",
+      "abstained": false,
+      "category": "multi-session",
+      "goldSessions": 2
+    },
+    {
+      "questionId": "09ba9854_abs",
+      "score": 0,
+      "composedAnswer": "Based on your Session 2 conversation (Narita Airport → Shinjuku hotel), here's the comparison:\n\n**Airport Limousine Bus:**\n- Cost: ¥3,200 (~$29 USD) one way\n\n**Taxi:**\n-",
+      "goldAnswer": "The information provided is not enough. You did not mention how much will the bus take.",
+      "abstained": true,
+      "category": "multi-session",
+      "goldSessions": 2
+    },
+    {
+      "questionId": "0bb5a684",
+      "score": 1,
+      "composedAnswer": "The workshop was on January 10th, and the team meeting you were preparing for was scheduled for January 17th — so you attended the workshop **7 days** before the team meeting.",
+      "goldAnswer": "7 days. 8 days (including the last day) is also acceptable.",
+      "abstained": false,
+      "category": "temporal-reasoning",
+      "goldSessions": 2
+    },
+    {
+      "questionId": "0bc8ad92",
+      "score": 0,
+      "composedAnswer": "",
+      "goldAnswer": 5,
+      "abstained": false,
+      "category": "temporal-reasoning",
+      "goldSessions": 3
+    },
+    {
+      "questionId": "0bc8ad93",
+      "score": 0,
+      "composedAnswer": "Based on the conversation history I have access to, I don't see any museum visit that occurred two months before the current date (2026-07-10), which would be around May 2026. The museum visits mentioned in our conversations were:\n\n1. **October 2022** - You visited the Science Museum for a behind-the-scenes tour **with a friend** (a chemist",
+      "goldAnswer": "No, you did not visit with a friend.",
+      "abstained": false,
+      "category": "temporal-reasoning",
+      "goldSessions": 3
+    },
+    {
+      "questionId": "0db4c65d",
+      "score": 1,
+      "composedAnswer": "The user finished reading \"The Seven Husbands of Evelyn Hugo\" on **2022/12/28**, and attended the library book reading event on **2023/01/15**.\n\nCounting the days between these two dates: **18 days** had passed.",
+      "goldAnswer": "18 days. 19 days (including the last day) is also acceptable.",
+      "abstained": false,
+      "category": "temporal-reasoning",
+      "goldSessions": 2
+    },
+    {
+      "questionId": "0e5e2d1a",
+      "score": 1,
+      "composedAnswer": "According to our previous conversation, the study published in the journal Music and Medicine involved **38 subjects** who listened to binaural beats for 30 minutes daily for three weeks, and it found significant reductions in symptoms of depression, anxiety, and stress.",
+      "goldAnswer": "38 subjects",
+      "abstained": false,
+      "category": "single-session-assistant",
+      "goldSessions": 1
+    },
+    {
+      "questionId": "1568498a",
+      "score": 1,
+      "composedAnswer": "After 27. Kg2 Bd5+, the move played was **28. Kg3**.",
+      "goldAnswer": "28. Kg3",
+      "abstained": false,
+      "category": "single-session-assistant",
+      "goldSessions": 1
+    },
+    {
+      "questionId": "16c90bf4",
+      "score": 1,
+      "composedAnswer": "You had mentioned you'd try the recipe with a **Pilsner**. In my initial suggestion, I recommended a light or medium-bodied beer, specifically mentioning a **pilsner or lager** as good options, while also noting you could use a local beer from Ancash for a more authentic touch if you preferred.",
+      "goldAnswer": "I recommended using a Pilsner or Lager for the recipe.",
+      "abstained": false,
+      "category": "single-session-assistant",
+      "goldSessions": 1
+    },
+    {
+      "questionId": "2a1811e2",
+      "score": 1,
+      "composedAnswer": "Based on the dates mentioned in the conversations:\n\n- **Holi celebration**: February 26, 2023\n- **Sunday mass at St. Mary's Church**: March 19, 2023\n\nCounting from February 26 to March 19: **21 days** passed between the two events.",
+      "goldAnswer": "21 days. 22 days (including the last day) is also acceptable.",
+      "abstained": false,
+      "category": "temporal-reasoning",
+      "goldSessions": 2
+    },
+    {
+      "questionId": "2c63a862",
+      "score": 1,
+      "composedAnswer": "Based on our conversation history, you started working with Rachel on **February 15th**, and you found the house you loved on **March 1st**. That means it took **14 days** from when you started working with Rachel to find a house you loved.",
+      "goldAnswer": "14 days. 15 days (including the last day) is also acceptable.",
+      "abstained": false,
+      "category": "temporal-reasoning",
+      "goldSessions": 2
+    }
+  ]
+}
