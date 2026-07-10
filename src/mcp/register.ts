@@ -9,6 +9,7 @@
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { attend, attendInputSchema } from "./tools/attend.js";
+import { handshake, handshakeInputSchema } from "./tools/handshake.js";
 import { archive, archiveInputSchema } from "./tools/archive.js";
 import { checkpointTool, checkpointInputSchema } from "./tools/checkpoint.js";
 import { history, historyInputSchema } from "./tools/history.js";
@@ -86,6 +87,28 @@ function asError(err: unknown) {
 // Register the full iranti tool surface on a server instance.
 // Call once per McpServer (stdio and HTTP each have their own).
 export function registerIrantiTools(server: McpServer): void {
+  server.registerTool(
+    "iranti_handshake",
+    {
+      title: "Session handshake",
+      description:
+        "Call once at session start, before anything else. Registers this " +
+        "host as an agent, opens a session, resolves the current project, and " +
+        "returns the initial working-memory brief: operating rules, the most " +
+        "relevant facts and active checkpoint for your task, and a " +
+        "'where did we leave off?' rollup. Inject the returned rules and " +
+        "facts into your working context before the first user message.",
+      inputSchema: handshakeInputSchema,
+    },
+    async (input) => {
+      try {
+        return asResult(await handshake(input));
+      } catch (err) {
+        return asError(err);
+      }
+    },
+  );
+
   server.registerTool(
     "iranti_attend",
     {
