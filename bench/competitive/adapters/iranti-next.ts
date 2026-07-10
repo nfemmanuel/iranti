@@ -20,7 +20,7 @@
 //     full-text search over stored facts (search.ts) — used for query()
 //     because it returns a clean, explicit retrieval list rather than the
 //     budgeted/ranked injection shape iranti_attend returns.
-import { readFileSync, mkdirSync } from "node:fs";
+import { readFileSync, mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
@@ -53,9 +53,45 @@ class IrantiNextAdapter implements Adapter {
   readonly systemName: string;
   private client: McpClient | null = null;
   private initPromise: Promise<void> | null = null;
+  // Which case's store the active client is bound to (recall config only).
+  private activeScope: string | null = null;
 
   constructor(private readonly extractor: IrantiNextExtractor) {
     this.systemName = `iranti-next:${extractor}`;
+  }
+
+  // The recall config measures iranti's CHUNK recall, which is PROJECT-scoped
+  // (chunks.ts / attend.ts: searchChunksSemantic ranks the whole project's
+  // chunk pool). But iranti pins one project per PROCESS (ensureContext →
+  // resolveCurrentProject, cwd's git-root), so a single shared server puts every
+  // case's chunks in ONE bucket — each case's query then ranks its gold session
+  // against ~23 other cases' sessions and the borderline ones lose (measured:
+  // recall 58.3% vs the concept prototype's 79.2%, which isolates per-scope).
+  // Facts don't hit this because they isolate by ENTITY (lme-<scope>); chunks
+  // have no entity dimension. So the recall config gets a FRESH per-case store +
+  // server, reproducing the prototype's per-scope isolation. The extractor
+  // configs keep the shared-process, entity-isolated behavior (byte-identical).
+  private get perCaseStore(): boolean {
+    return this.extractor === "recall";
+  }
+
+  // Return a client whose store is correct for `scope`. Non-recall: one shared
+  // client (current behavior). Recall: one client per case — since the runner
+  // processes cases strictly sequentially (ingest all of case A, query A, then
+  // case B), a scope change means the previous case is done, so tear its server
+  // down and spawn a fresh, empty store for the new case.
+  private async clientForScope(scope: string): Promise<McpClient> {
+    if (!this.perCaseStore) return this.ensureClient();
+    if (this.client && this.activeScope === scope) return this.client;
+    if (this.client) {
+      this.client.close();
+      this.client = null;
+      this.initPromise = null;
+    }
+    this.activeScope = scope;
+    this.initPromise = this.spawnAndInit(scope);
+    await this.initPromise;
+    return this.client!;
   }
 
   private async ensureClient(): Promise<McpClient> {
@@ -67,14 +103,23 @@ class IrantiNextAdapter implements Adapter {
     return this.client!;
   }
 
-  private async spawnAndInit(): Promise<void> {
+  private async spawnAndInit(scope?: string): Promise<void> {
     // Fresh, per-config, isolated PGlite data dir. Two reasons: (1) the default
     // ~/.iranti/db is corrupt in this environment (PGlite WASM aborts on open —
     // there is even a db.junk-* quarantine sibling from a prior corruption);
     // (2) each config must be reproducible from an empty store and the three
     // configs must not share memory. Per-CASE isolation still rides on the
     // lme-<scope> project entityId inside this one store.
-    const dataDir = path.join(REPO_ROOT, "bench", "competitive", ".data", `iranti-next-${this.extractor}`);
+    // Recall gets a FRESH per-case store (see perCaseStore/clientForScope): the
+    // dir is namespaced by scope and WIPED on spawn so no chunk from a prior
+    // case (or prior run) can pool into this case's retrieval. Other configs use
+    // the single shared dir, unchanged.
+    const safeScope = scope ? scope.replace(/[^a-z0-9._-]/gi, "_") : "";
+    const dataDir =
+      this.perCaseStore && scope
+        ? path.join(REPO_ROOT, "bench", "competitive", ".data", "iranti-next-recall", safeScope)
+        : path.join(REPO_ROOT, "bench", "competitive", ".data", `iranti-next-${this.extractor}`);
+    if (this.perCaseStore && scope) rmSync(dataDir, { recursive: true, force: true });
     mkdirSync(dataDir, { recursive: true });
 
     // IRANTI_EXTRACTOR only knows "heuristic" | "local" (buildExtractor() in
@@ -166,7 +211,7 @@ class IrantiNextAdapter implements Adapter {
   }
 
   async write(input: WriteInput, scope: string, _config: RunConfig): Promise<WriteResult> {
-    const client = await this.ensureClient();
+    const client = await this.clientForScope(scope);
     const start = Date.now();
     try {
       const result = await client.callTool("iranti_attend", {
@@ -190,7 +235,7 @@ class IrantiNextAdapter implements Adapter {
   }
 
   async query(question: string, scope: string, config: RunConfig): Promise<QueryResult> {
-    const client = await this.ensureClient();
+    const client = await this.clientForScope(scope);
     const start = Date.now();
     try {
       // Retrieve via iranti_attend, NOT iranti_search. The new build's
@@ -266,6 +311,7 @@ class IrantiNextAdapter implements Adapter {
     this.client?.close();
     this.client = null;
     this.initPromise = null;
+    this.activeScope = null;
   }
 }
 
