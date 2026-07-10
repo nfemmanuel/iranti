@@ -50,7 +50,20 @@ function chunkProjectFilter(project: string | string[]) {
 // their cosine distribution differs from terse `key: value` facts, so coupling
 // the two floors would be a category error. Start conservative; it only moves
 // with a measured bench justification (the PRD D2 no-speculative-tuning rule).
-const CHUNK_SIMILARITY_FLOOR = 0.6;
+//
+// Overridable via IRANTI_CHUNK_FLOOR (default 0.6, production unchanged) so the
+// floor can be swept for exactly that measured justification: the S5b floored
+// run scored 16.7% because nomic cosines for true whole-session matches cluster
+// ~0.5–0.65 and this gate dropped them (over-abstention — the reader never saw
+// the right chunk). The bench sets it to 0 to measure the recall CEILING (return
+// top-K, the concept-test recipe, reader decides abstention); a production floor
+// is then calibrated from the resulting floor/recall curve, not guessed.
+const CHUNK_SIMILARITY_FLOOR = ((): number => {
+  const raw = process.env["IRANTI_CHUNK_FLOOR"];
+  if (raw === undefined || raw === "") return 0.6;
+  const parsed = Number.parseFloat(raw);
+  return Number.isFinite(parsed) ? parsed : 0.6;
+})();
 
 // Clamp the embed text to nomic-embed-text's ~2048-token window. Matches the
 // concept-test adapter that scored 79% (bench/competitive/adapters/chunk-rag.ts

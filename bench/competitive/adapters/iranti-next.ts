@@ -127,6 +127,14 @@ class IrantiNextAdapter implements Adapter {
       env["IRANTI_EMBEDDER"] = "ollama";
       env["IRANTI_EMBED_ENDPOINT"] = "http://127.0.0.1:11434";
       env["IRANTI_EMBED_MODEL"] = "nomic-embed-text";
+      // CORE-17 S5b fix: the default 0.6 chunk floor over-abstained (the floored
+      // run scored 16.7% — nomic cosines for true whole-session matches cluster
+      // ~0.5–0.65, so the gate dropped real hits before the reader saw them).
+      // Drop it to 0 to measure the recall CEILING — return top-K like the
+      // concept-test chunk-rag adapter and let the reader decide abstention.
+      // Production default (0.6) is untouched; this is the bench knob for the
+      // floor/recall sweep that gives PRD D2 its measured justification.
+      env["IRANTI_CHUNK_FLOOR"] = "0";
       // Extraction is orthogonal to chunk recall here: the chunk write path fires
       // for every non-mid-turn message regardless of extractor, so heuristic
       // keeps this config $0/local (no LLM key, no frontier spend) while still

@@ -914,12 +914,21 @@ export async function attend(input: AttendInput): Promise<AttendResult> {
   // (MAX_CHUNK_HITS) — a separate array, never competing for the fact budget.
   // An empty result (below-floor or embedder off) leaves chunkHits [] and the
   // field is omitted — the abstention primitive S3 lifts to an explicit signal.
+  //
+  // CORE-17 router lever (2026-07): chunk recall now runs whenever there is a
+  // message AND the embedder is on — NOT only on OPEN reads. Gating chunks
+  // behind "no fact matched" (queryClass === "open") suppressed them for any
+  // query that happened to hit an ambient recency fact, measured at 45.8% recall
+  // vs the concept prototype's ~79% (the prototype always surfaces its top-K
+  // chunks). Chunks now ride ALONGSIDE facts on STRUCTURED reads too; the
+  // consumer sees both and decides. queryClass still drives ONLY the abstain
+  // signal below — unchanged: abstain iff open + no chunk + no fact.
   const queryClass = classifyQuery({
     matchedFactCount: matchedFactIds.size,
     correctionCount: corrections.length,
   });
   let chunkHits: AttendResult["chunks"] = undefined;
-  if (queryClass === "open" && input.message && isEmbedderActive()) {
+  if (input.message && isEmbedderActive()) {
     const hits = await searchChunksSemantic(
       input.message,
       MAX_CHUNK_HITS,
