@@ -222,6 +222,7 @@ async function runCell(adapter: Adapter, system: string, dataset: Dataset, track
 
   for (let runIndex = 0; runIndex < RUNS_PER_CELL; runIndex++) {
     let done = 0;
+    let consecutiveErrors = 0;
     for (const c of dataset.cases) {
       if (alreadyDone(ledger, runIndex, c.id)) {
         done++;
@@ -232,19 +233,38 @@ async function runCell(adapter: Adapter, system: string, dataset: Dataset, track
 
       // Retrieve at this track's depth, compose the graded answer with the
       // shared reader, judge against gold.
-      const qr = await adapter.query(c.question, c.id, cfg);
-      const answer = await composeAnswer(c.question, qr.retrieved, READER_CONFIG);
-      const verdict = await judge(
-        { question: c.question, gold: c.gold, answer, category: c.category, isAbstention: c.isAbstention },
-        jcfg,
-      );
-      record(ledger, runIndex, {
-        questionId: c.id,
-        score: verdict.score,
-        composedAnswer: answer,
-        goldAnswer: c.gold,
-        abstained: c.isAbstention,
-      });
+      // Per-case resilience WITHOUT ledger pollution: a reader/judge failure on
+      // ONE case must not abort the rest, but it must also NOT be written as a
+      // fake 0 — an out-of-credits / auth / server-crash error is not a real
+      // wrong answer, and recording it would poison the accuracy on resume. On
+      // error we log and SKIP; the case stays un-scored so a later resume
+      // retries it. A run-ending outage (credits, auth) trips the
+      // consecutive-error guard, which aborts instead of churning through every
+      // remaining case (and never pollutes the ledger).
+      try {
+        const qr = await adapter.query(c.question, c.id, cfg);
+        const answer = await composeAnswer(c.question, qr.retrieved, READER_CONFIG);
+        const verdict = await judge(
+          { question: c.question, gold: c.gold, answer, category: c.category, isAbstention: c.isAbstention },
+          jcfg,
+        );
+        record(ledger, runIndex, {
+          questionId: c.id,
+          score: verdict.score,
+          composedAnswer: answer,
+          goldAnswer: c.gold,
+          abstained: c.isAbstention,
+        });
+        consecutiveErrors = 0;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        consecutiveErrors++;
+        console.error(`  [${system} / ${dataset.id} / ${track}] case ${c.id} error #${consecutiveErrors} — NOT recording (will retry on resume): ${msg}`);
+        if (consecutiveErrors >= 3) {
+          throw new Error(`aborting after ${consecutiveErrors} consecutive case errors (likely credit/auth outage or server crash) — last: ${msg}`);
+        }
+        continue; // skip this case; leave it un-scored for a future resume
+      }
       done++;
       // Persist every question so a kill mid-cell loses at most one question.
       saveLedger(ledger);

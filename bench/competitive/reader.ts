@@ -55,7 +55,25 @@ export const READER_PROMPT_REF =
 const ANTHROPIC_MESSAGES_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION = "2023-06-01";
 
-const READER_MAX_TOKENS = 500;
+// Env-overridable for reasoning-class readers (BENCH_READER_MAX_TOKENS): on
+// 2026 thinking-default models (claude-opus-5 etc.) max_tokens caps THINKING +
+// answer together, so 500 would truncate mid-thought and score false zeros.
+// Default 500 unchanged — every prior (sonnet-5) number stays byte-identical.
+const READER_MAX_TOKENS = ((): number => {
+  const raw = process.env["BENCH_READER_MAX_TOKENS"];
+  if (raw === undefined || raw === "") return 500;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 500;
+})();
+
+// Safety cap on the rendered history to avoid an Anthropic 400 ("prompt is
+// too long") on a pathological case where the retrieved snippets are huge
+// (a single whole-session chunk can be very large). ~200k chars ≈ ~50k
+// tokens — well under the model's input window, generous enough that no
+// realistic topK-5 retrieval is affected, and identical for every system so
+// it never becomes a per-system knob. Only the rare oversized case is
+// truncated (head-kept), which is strictly more answerable than crashing.
+const MAX_HISTORY_CHARS = 200_000;
 
 // LongMemEval's own template, reproduced byte-for-byte (see file header).
 // Python's `{}` positional formatting becomes explicit history/date/question
@@ -115,7 +133,11 @@ export const composeAnswer: ComposeAnswer = async (
     );
   }
 
-  const history = renderHistory(retrieved);
+  const historyFull = renderHistory(retrieved);
+  const history =
+    historyFull.length > MAX_HISTORY_CHARS
+      ? historyFull.slice(0, MAX_HISTORY_CHARS) + "\n\n[...history truncated for length...]"
+      : historyFull;
   // LongMemEval's own `question_date` slot pins the "as of" date for
   // temporal-reasoning questions; this harness doesn't carry a distinct
   // question_date separate from "now" for every dataset, so today's date

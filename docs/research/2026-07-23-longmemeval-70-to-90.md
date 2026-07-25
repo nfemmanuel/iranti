@@ -116,4 +116,18 @@ Three load-bearing facts for our question:
 - [x] Batch 2: official page technique gains + Mastra verified table (oracle 82.4, reader ladder to 94.9)
 - [x] Batch 3: Memoria reader-separation (31pp), Mem0 blog, ActMem framing, Zep discrepancy
 - [x] Synthesis: written above; final answer delivered in chat 2026-07-23
-- [ ] OPTIONAL next: re-run our oracle + recall with a reasoning-class reader; prototype dated-observation representation
+- [!] 2026-07-25: **API credits exhausted** before the reader-swap runs could execute
+      (probe confirmed: "credit balance is too low", all models). A watcher is armed
+      (12h, 10-min probes) that auto-fires both runs the moment credits return.
+      MANUAL RESUME (if the watcher lapsed — both harnesses are ledger-resumable, safe to re-run):
+      `BENCH_READER_MODEL=claude-opus-5 BENCH_READER_MAX_TOKENS=8000 BENCH_OUT_DIR=bench/competitive/results-oracle-opus5 npx tsx bench/competitive/oracle.ts`
+      then
+      `BENCH_SYSTEMS=iranti-next:recall BENCH_DATASETS=longmemeval-s BENCH_TRACKS=H BENCH_LIMIT=24 BENCH_READER_MODEL=claude-opus-5 BENCH_READER_MAX_TOKENS=8000 BENCH_OUT_DIR=bench/competitive/results-recall-isolated-opus5 npx tsx bench/competitive/runner.ts`
+- [x] PLANNED LOCAL TEST: oracle re-run with reader=claude-opus-5
+      (reasoning-class, adaptive thinking default; judge stays claude-sonnet-5 for
+      ladder comparability; BENCH_READER_MAX_TOKENS=8000 because thinking counts
+      against max_tokens) → results-oracle-opus5. Then: isolated recall re-run with
+      the same reader → results-recall-isolated-opus5 (~2h, mostly local Ollama).
+      Thesis prediction: oracle moves 79.2% → ~90%; recall tracks it since our
+      retrieval == oracle question-for-question at sonnet-5.
+- [ ] OPTIONAL after: dated-observation-log representation prototype (the memory-side lever)
