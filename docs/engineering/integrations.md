@@ -46,7 +46,7 @@ The template must degrade gracefully: hosts with weak instruction-following get 
 ### B2. Hook scripts (deterministic attend where supported)
 
 - **Claude Code**: `UserPromptSubmit` → `iranti_attend`, `Stop` → checkpoint write. Already proven by v0; port to iranti-core tool names.
-- **Cursor**: `beforeSubmitPrompt` hook script that queries iranti directly (Cursor hooks can't invoke MCP tools) and injects facts as `agent_message`.
+- **Cursor**: `sessionStart` hook script that queries iranti directly (Cursor hooks can't invoke MCP tools) and returns facts as `additional_context`. Deterministic at chat start only: `beforeSubmitPrompt` can allow or block a prompt but cannot inject context, so per-turn attend stays instruction-driven (B1). See the Cursor profile in `hosts.md`.
 - Everything else: instruction-driven (B1).
 
 ### B3. Single-user Streamable HTTP transport (Phase 2.5)
@@ -77,7 +77,7 @@ All of these work against the existing local server. Per-host work is a config s
 |---|---|---|---|---|
 | **Claude Code** | `.mcp.json` stdio + hooks | Config snippet; B2 hook scripts; CLAUDE.md block | Hook-driven attend injects facts before first model token; checkpoint written on Stop | Reference host. Port v0 hooks to new tool names. SessionStart hook needs retry/graceful-skip (MCP may still be connecting) |
 | **Claude Desktop** | `claude_desktop_config.json` stdio | Config snippet; profile-instructions block | Fresh conversation surfaces a fact written from Claude Code | Same models, same JSON shape as Claude Code |
-| **Cursor** | `~/.cursor/mcp.json` stdio + hooks | Config snippet; rules file; B2 hook script | `beforeSubmitPrompt` hook injects memory deterministically | Keep tool count lean — Cursor caps active tools |
+| **Cursor** | `.cursor/mcp.json` stdio + hooks | Config snippet; rules file; B2 `sessionStart` hook script | Fresh chat opens with iranti memory injected by `sessionStart` (`additional_context`), and a fact written from Claude Code is recalled | Keep tool count lean — Cursor caps active tools. `beforeSubmitPrompt` cannot inject context |
 | **Windsurf** | `mcp_config.json` stdio | Config snippet; `global_rules.md` block | Instruction-driven attend observed in a fresh Cascade session | No hooks — advisory only |
 | **VS Code / Copilot** | `.vscode/mcp.json` stdio | Config snippet; `copilot-instructions.md` block | Agent-mode session calls attend | Agent mode ONLY — document prominently |
 | **Gemini CLI** | `settings.json` stdio | Config snippet; `GEMINI.md` block | Instruction-driven attend in fresh session | Extension packaging in Tier 2 |
