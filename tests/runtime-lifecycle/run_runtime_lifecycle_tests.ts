@@ -898,7 +898,7 @@ async function main(): Promise<void> {
         assert.strictEqual(mismatchStatus.authority.activeAuthority, 'project binding -> bound instance env');
         assert.strictEqual(mismatchStatus.authority.activeBindingSource, projectEnvFile);
         assert.strictEqual(mismatchStatus.authority.activeBoundInstanceEnv, isolatedEnvFile);
-        assert.strictEqual(mismatchStatus.authority.activeDatabaseUrl, 'postgresql://postgres:postgres@localhost:5432/iranti_isolated');
+        assert.strictEqual(mismatchStatus.authority.activeDatabaseUrl, 'postgresql://postgres:****@localhost:5432/iranti_isolated');
         assert.strictEqual(mismatchStatus.authority.activeDatabaseTarget, 'localhost:5432/iranti_isolated');
         assert.strictEqual(mismatchStatus.authority.repoDatabaseDiffers, false);
         assert.ok(mismatchStatus.otherRuntimeRoots.includes(isolatedRoot), 'Expected status JSON to report the alternate bound runtime root.');
@@ -944,7 +944,7 @@ async function main(): Promise<void> {
         assert.strictEqual(mismatchDoctor.authority.activeAuthority, 'project binding -> bound instance env');
         assert.strictEqual(mismatchDoctor.authority.activeBindingSource, projectEnvFile);
         assert.strictEqual(mismatchDoctor.authority.activeBoundInstanceEnv, isolatedEnvFile);
-        assert.strictEqual(mismatchDoctor.authority.activeDatabaseUrl, 'postgresql://postgres:postgres@localhost:5432/iranti_isolated');
+        assert.strictEqual(mismatchDoctor.authority.activeDatabaseUrl, 'postgresql://postgres:****@localhost:5432/iranti_isolated');
         assert.strictEqual(mismatchDoctor.authority.activeDatabaseTarget, 'localhost:5432/iranti_isolated');
         assert.strictEqual(mismatchDoctor.authority.repoDatabaseDiffers, false);
         assert.ok(mismatchDoctor.otherRuntimeRoots.includes(isolatedRoot), 'Expected doctor JSON to report the alternate bound runtime root.');
@@ -988,9 +988,9 @@ async function main(): Promise<void> {
         assert.strictEqual(statusAuthority.authority.activeAuthority, 'project binding -> bound instance env');
         assert.strictEqual(statusAuthority.authority.activeBindingSource, projectEnvFile);
         assert.strictEqual(statusAuthority.authority.activeBoundInstanceEnv, isolatedEnvFile);
-        assert.strictEqual(statusAuthority.authority.activeDatabaseUrl, 'postgresql://postgres:postgres@localhost:5432/iranti_isolated');
+        assert.strictEqual(statusAuthority.authority.activeDatabaseUrl, 'postgresql://postgres:****@localhost:5432/iranti_isolated');
         assert.strictEqual(statusAuthority.authority.activeDatabaseTarget, 'localhost:5432/iranti_isolated');
-        assert.strictEqual(statusAuthority.authority.repoDatabaseUrl, 'postgresql://postgres:postgres@localhost:5432/iranti_outer_repo_should_not_win');
+        assert.strictEqual(statusAuthority.authority.repoDatabaseUrl, 'postgresql://postgres:****@localhost:5432/iranti_outer_repo_should_not_win');
         assert.strictEqual(statusAuthority.authority.repoDatabaseTarget, 'localhost:5432/iranti_outer_repo_should_not_win');
         assert.strictEqual(statusAuthority.authority.repoDatabaseDiffers, true);
 
@@ -1029,9 +1029,9 @@ async function main(): Promise<void> {
         assert.strictEqual(nearestDoctor.authority.activeAuthority, 'project binding -> bound instance env');
         assert.strictEqual(nearestDoctor.authority.activeBindingSource, projectEnvFile);
         assert.strictEqual(nearestDoctor.authority.activeBoundInstanceEnv, isolatedEnvFile);
-        assert.strictEqual(nearestDoctor.authority.activeDatabaseUrl, 'postgresql://postgres:postgres@localhost:5432/iranti_isolated');
+        assert.strictEqual(nearestDoctor.authority.activeDatabaseUrl, 'postgresql://postgres:****@localhost:5432/iranti_isolated');
         assert.strictEqual(nearestDoctor.authority.activeDatabaseTarget, 'localhost:5432/iranti_isolated');
-        assert.strictEqual(nearestDoctor.authority.repoDatabaseUrl, 'postgresql://postgres:postgres@localhost:5432/iranti_outer_repo_should_not_win');
+        assert.strictEqual(nearestDoctor.authority.repoDatabaseUrl, 'postgresql://postgres:****@localhost:5432/iranti_outer_repo_should_not_win');
         assert.strictEqual(nearestDoctor.authority.repoDatabaseTarget, 'localhost:5432/iranti_outer_repo_should_not_win');
         assert.strictEqual(nearestDoctor.authority.repoDatabaseDiffers, true);
         assert.strictEqual(nearestDoctor.discovery.projectBindingFile, projectEnvFile);
@@ -1063,11 +1063,11 @@ async function main(): Promise<void> {
         assert.strictEqual(siblingDoctor.envSource, 'repo', 'Expected sibling repo .env to win doctor target selection when both files exist in one directory.');
         assert.strictEqual(siblingDoctor.envFile, siblingRepoEnvFile);
         assert.strictEqual(siblingDoctor.authority.activeAuthority, 'repo env');
-        assert.strictEqual(siblingDoctor.authority.activeDatabaseUrl, 'postgresql://postgres:postgres@localhost:5432/project_repo_doctor_target');
+        assert.strictEqual(siblingDoctor.authority.activeDatabaseUrl, 'postgresql://postgres:****@localhost:5432/project_repo_doctor_target');
         assert.strictEqual(siblingDoctor.authority.activeDatabaseTarget, 'localhost:5432/project_repo_doctor_target');
         assert.strictEqual(siblingDoctor.authority.nearbyBindingSource, projectEnvFile);
         assert.strictEqual(siblingDoctor.authority.nearbyBoundInstanceEnv, isolatedEnvFile);
-        assert.strictEqual(siblingDoctor.authority.nearbyBindingDatabaseUrl, 'postgresql://postgres:postgres@localhost:5432/iranti_isolated');
+        assert.strictEqual(siblingDoctor.authority.nearbyBindingDatabaseUrl, 'postgresql://postgres:****@localhost:5432/iranti_isolated');
         assert.strictEqual(siblingDoctor.authority.nearbyBindingDatabaseTarget, 'localhost:5432/iranti_isolated');
         assert.strictEqual(siblingDoctor.authority.nearbyBindingDiffers, true);
         const nearbyBindingCheck = siblingDoctor.checks.find((check) => check.name === 'nearby project binding authority');

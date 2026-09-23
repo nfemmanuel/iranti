@@ -84,6 +84,7 @@ import { flushStaffEventEmitter } from '../src/lib/staffEventRegistry';
 import { writeProjectScaffoldCloseout, type ScaffoldCloseoutStatus } from '../src/lib/scaffoldCloseout';
 import { deriveProjectCodebaseEntity, writeProjectLearningSnapshot, type ProjectLearningStatus } from '../src/lib/projectLearning';
 import { runFeedbackCommand, type FeedbackType, type FeedbackRunOptions } from '../src/lib/feedbackCollector';
+import { redactDatabaseUrl, redactDatabaseUrlsInText } from '../src/lib/databaseUrlRedaction';
 
 type Scope = 'user' | 'system';
 
@@ -459,13 +460,13 @@ function setCliDebugFlags(args: ParsedArgs): void {
 
 function debugLog(message: string, details?: CliErrorDetails): void {
     if (!CLI_DEBUG) return;
-    const suffix = details && Object.keys(details).length > 0 ? ` ${JSON.stringify(details)}` : '';
+    const suffix = details && Object.keys(details).length > 0 ? ` ${jsonOut(details)}` : '';
     console.log(`${paint('[DEBUG]', 'gray')} ${message}${suffix}`);
 }
 
 function verboseLog(message: string, details?: CliErrorDetails): void {
     if (!CLI_VERBOSE) return;
-    const suffix = details && Object.keys(details).length > 0 ? ` ${JSON.stringify(details)}` : '';
+    const suffix = details && Object.keys(details).length > 0 ? ` ${jsonOut(details)}` : '';
     console.log(`${paint('[TRACE]', 'gray')} ${message}${suffix}`);
 }
 
@@ -1873,7 +1874,7 @@ function parsePostgresConnectionString(databaseUrl: string): URL {
     try {
         parsed = new URL(databaseUrl);
     } catch {
-        throw new Error(`Invalid PostgreSQL connection string: ${databaseUrl}`);
+        throw new Error(`Invalid PostgreSQL connection string: ${redactDatabaseUrl(databaseUrl)}`);
     }
     if (parsed.protocol !== 'postgresql:' && parsed.protocol !== 'postgres:') {
         throw new Error(`Unsupported database protocol '${parsed.protocol}'. Iranti setup only bootstraps PostgreSQL.`);
@@ -1890,16 +1891,25 @@ function postgresDatabaseName(databaseUrl: string): string {
     return database;
 }
 
+/**
+ * Serialize for user-facing --json output. Internal objects (e.g. the database
+ * authority) keep real connection strings for comparisons; every one is masked
+ * here, whichever field it sits in.
+ */
+function jsonOut(value: unknown, replacer?: null, space?: number): string {
+    return redactDatabaseUrlsInText(JSON.stringify(value, replacer, space));
+}
+
 function summarizeDatabaseTarget(databaseUrl: string | null | undefined): string | null {
     const trimmed = databaseUrl?.trim() ?? '';
     if (!trimmed || detectPlaceholder(trimmed)) return null;
     try {
         const parsed = parsePostgresConnectionString(trimmed);
         const database = decodeURIComponent(parsed.pathname.replace(/^\/+/, ''));
-        if (!database) return parsed.host || trimmed;
+        if (!database) return parsed.host || redactDatabaseUrl(trimmed);
         return `${parsed.host}/${database}`;
     } catch {
-        return trimmed;
+        return redactDatabaseUrl(trimmed);
     }
 }
 
@@ -6083,7 +6093,7 @@ async function uninstallCommand(args: ParsedArgs): Promise<void> {
     }
 
     if (json) {
-        console.log(JSON.stringify({
+        console.log(jsonOut({
             currentVersion: context.currentVersion,
             runtimeRoot: root,
             scanRoots,
@@ -6206,7 +6216,7 @@ async function listProviderKeysCommand(args: ParsedArgs): Promise<void> {
                 supported: false,
             },
         ];
-        console.log(JSON.stringify({
+        console.log(jsonOut({
             target: {
                 instanceName: target.instanceName ?? null,
                 envFile: target.envFile,
@@ -6263,7 +6273,7 @@ async function upsertProviderKeyCommand(args: ParsedArgs, mode: 'add' | 'update'
     await upsertEnvFile(target.envFile, updates);
 
     if (hasFlag(args, 'json')) {
-        console.log(JSON.stringify({
+        console.log(jsonOut({
             action: mode,
             provider,
             envKey,
@@ -6296,7 +6306,7 @@ async function removeProviderKeyCommand(args: ParsedArgs): Promise<void> {
     }
     if (detectPlaceholder(target.env[envKey])) {
         if (hasFlag(args, 'json')) {
-            console.log(JSON.stringify({
+            console.log(jsonOut({
                 action: 'remove',
                 provider,
                 envKey,
@@ -6315,7 +6325,7 @@ async function removeProviderKeyCommand(args: ParsedArgs): Promise<void> {
     });
 
     if (hasFlag(args, 'json')) {
-        console.log(JSON.stringify({
+        console.log(jsonOut({
             action: 'remove',
             provider,
             envKey,
@@ -7112,7 +7122,7 @@ async function doctorCommand(args: ParsedArgs): Promise<void> {
         if (result.status !== 'pass') {
             process.exitCode = 1;
         }
-        console.log(JSON.stringify(result, null, 2));
+        console.log(jsonOut(result, null, 2));
         return;
     }
 
@@ -7128,7 +7138,7 @@ async function doctorCommand(args: ParsedArgs): Promise<void> {
     if (authority.activeBindingSource) console.log(`  binding   : ${authority.activeBindingSource}`);
     if (authority.activeBoundInstanceEnv) console.log(`  bound env : ${authority.activeBoundInstanceEnv}`);
     if (authority.activeDatabaseTarget) console.log(`  active db : ${authority.activeDatabaseTarget}`);
-    if (authority.activeDatabaseUrl) console.log(`  active url: ${authority.activeDatabaseUrl}`);
+    if (authority.activeDatabaseUrl) console.log(`  active url: ${redactDatabaseUrl(authority.activeDatabaseUrl)}`);
     if (authority.repoDatabaseDiffers && authority.repoDatabaseTarget) {
         console.log(`  repo db   : ${authority.repoDatabaseTarget} (repo .env differs)`);
     }
@@ -7210,7 +7220,7 @@ async function statusCommand(args: ParsedArgs): Promise<void> {
     if (authority.activeBindingSource) rows.push({ label: 'binding_source', value: authority.activeBindingSource });
     if (authority.activeBoundInstanceEnv) rows.push({ label: 'bound_instance_env', value: authority.activeBoundInstanceEnv });
     if (authority.activeDatabaseTarget) rows.push({ label: 'active_db_target', value: authority.activeDatabaseTarget });
-    if (authority.activeDatabaseUrl) rows.push({ label: 'active_db_url', value: authority.activeDatabaseUrl });
+    if (authority.activeDatabaseUrl) rows.push({ label: 'active_db_url', value: redactDatabaseUrl(authority.activeDatabaseUrl) });
     if (authority.repoDatabaseDiffers && authority.repoDatabaseTarget) {
         rows.push({ label: 'repo_db_target', value: `${authority.repoDatabaseTarget} (repo .env differs)` });
     }
@@ -7233,7 +7243,7 @@ async function statusCommand(args: ParsedArgs): Promise<void> {
     });
 
     if (json) {
-        console.log(JSON.stringify({
+        console.log(jsonOut({
             version: getPackageVersion(),
             scope,
             runtimeRoot: root,
@@ -7591,7 +7601,7 @@ async function upgradeCommand(args: ParsedArgs): Promise<void> {
     }
 
     if (json) {
-        console.log(JSON.stringify({
+        console.log(jsonOut({
             currentVersion: context.currentVersion,
             latest: {
                 npm: latestNpm,
@@ -7886,7 +7896,7 @@ async function showInstanceCommand(args: ParsedArgs): Promise<void> {
     console.log(`  env : ${envFile}`);
     console.log(`  config: ${describeInstanceConfig(config)}`);
     console.log(`  port: ${env.IRANTI_PORT ?? '3001'}`);
-    console.log(`  db  : ${env.DATABASE_URL ?? '(missing)'}`);
+    console.log(`  db  : ${redactDatabaseUrl(env.DATABASE_URL) ?? '(missing)'}`);
     if (databaseIntent.intent) {
         console.log(`  db strategy: ${describeInstanceDatabaseIntent(databaseIntent.intent, databaseIntent.source)}`);
     }
@@ -8108,7 +8118,7 @@ async function projectUnbindCommand(args: ParsedArgs): Promise<void> {
     };
 
     if (json) {
-        console.log(JSON.stringify(result, null, 2));
+        console.log(jsonOut(result, null, 2));
         return;
     }
 
@@ -8327,7 +8337,7 @@ async function configureInstanceCommand(args: ParsedArgs): Promise<void> {
     };
 
     if (json) {
-        console.log(JSON.stringify(result, null, 2));
+        console.log(jsonOut(result, null, 2));
         return;
     }
 
@@ -8439,7 +8449,7 @@ async function configureProjectCommand(args: ParsedArgs): Promise<void> {
     };
 
     if (json) {
-        console.log(JSON.stringify(result, null, 2));
+        console.log(jsonOut(result, null, 2));
         return;
     }
 
@@ -8521,7 +8531,7 @@ async function authCreateKeyCommand(args: ParsedArgs): Promise<void> {
     }
 
     if (hasFlag(args, 'json')) {
-        console.log(JSON.stringify({
+        console.log(jsonOut({
             keyId: created.record.keyId,
             owner: created.record.owner,
             scopes: created.record.scopes,
@@ -8565,7 +8575,7 @@ async function authListKeysCommand(args: ParsedArgs): Promise<void> {
     initDb(env.DATABASE_URL, { applicationName: 'iranti:cli:auth_list' });
     const keys = await listApiKeys();
     if (hasFlag(args, 'json')) {
-        console.log(JSON.stringify({ instance: instanceName, keys }, null, 2));
+        console.log(jsonOut({ instance: instanceName, keys }, null, 2));
         process.exit(0);
     }
 
@@ -8602,7 +8612,7 @@ async function authRevokeKeyCommand(args: ParsedArgs): Promise<void> {
     }
 
     if (hasFlag(args, 'json')) {
-        console.log(JSON.stringify({ instance: instanceName, keyId, revoked: true }, null, 2));
+        console.log(jsonOut({ instance: instanceName, keyId, revoked: true }, null, 2));
         process.exit(0);
     }
 
@@ -8652,7 +8662,7 @@ async function handshakeCommand(args: ParsedArgs): Promise<void> {
         await flushStaffEventEmitter().catch(() => undefined);
 
         if (json) {
-            console.log(JSON.stringify({
+            console.log(jsonOut({
                 agent: target.agentId,
                 envSource: target.envSource,
                 envFile: target.envFile,
@@ -8716,7 +8726,7 @@ async function attendCommand(args: ParsedArgs): Promise<void> {
         await flushStaffEventEmitter().catch(() => undefined);
 
         if (json) {
-            console.log(JSON.stringify({
+            console.log(jsonOut({
                 agent: target.agentId,
                 envSource: target.envSource,
                 envFile: target.envFile,
@@ -8769,7 +8779,7 @@ async function issuesCommand(args: ParsedArgs): Promise<void> {
         await flushStaffEventEmitter().catch(() => undefined);
 
         if (json) {
-            console.log(JSON.stringify({
+            console.log(jsonOut({
                 entity,
                 status: statusFilter,
                 total: items.length,
@@ -8887,7 +8897,7 @@ async function handoffCommand(args: ParsedArgs): Promise<void> {
         await flushStaffEventEmitter().catch(() => undefined);
 
         if (json) {
-            console.log(JSON.stringify({
+            console.log(jsonOut({
                 agent: target.agentId,
                 envSource: target.envSource,
                 envFile: target.envFile,
@@ -10101,7 +10111,7 @@ async function mcpCleanupCommand(args: ParsedArgs): Promise<void> {
             warnings: ['MCP cleanup is currently implemented for Windows process trees only.'],
         };
         if (json) {
-            console.log(JSON.stringify(report, null, 2));
+            console.log(jsonOut(report, null, 2));
             return;
         }
         printMcpCleanupReport(report);
@@ -10132,7 +10142,7 @@ async function mcpCleanupCommand(args: ParsedArgs): Promise<void> {
     }
 
     if (json) {
-        console.log(JSON.stringify(report, null, 2));
+        console.log(jsonOut(report, null, 2));
         return;
     }
     printMcpCleanupReport(report);
@@ -10217,7 +10227,7 @@ async function listRulesCommand(args: ParsedArgs): Promise<void> {
                     updatedAt: entry.updatedAt.toISOString(),
                 };
             });
-            console.log(JSON.stringify({ total: items.length, rules: items }, null, 2));
+            console.log(jsonOut({ total: items.length, rules: items }, null, 2));
             process.exit(0);
         }
 
@@ -10276,7 +10286,7 @@ async function deleteRuleCommand(args: ParsedArgs): Promise<void> {
         }
 
         if (json) {
-            console.log(JSON.stringify({ deleted: ruleId, entriesRemoved: matching.length }, null, 2));
+            console.log(jsonOut({ deleted: ruleId, entriesRemoved: matching.length }, null, 2));
             process.exit(0);
         }
 
@@ -10756,7 +10766,7 @@ async function importCommand(args: ParsedArgs): Promise<void> {
         }
 
         if (json) {
-            console.log(JSON.stringify({
+            console.log(jsonOut({
                 ok: true,
                 dryRun,
                 conflict: conflictMode,
@@ -10914,7 +10924,7 @@ async function snapshotCommand(args: ParsedArgs): Promise<void> {
             }
 
             if (json) {
-                console.log(JSON.stringify({ ok: true, snapshot: safeName, dryRun, conflict: conflictMode, total: dataLines, added, skipped, overwritten, parseErrors }, null, 2));
+                console.log(jsonOut({ ok: true, snapshot: safeName, dryRun, conflict: conflictMode, total: dataLines, added, skipped, overwritten, parseErrors }, null, 2));
                 process.exit(0);
             }
 
@@ -11077,7 +11087,7 @@ async function revertAutowriteCommand(args: ParsedArgs): Promise<void> {
             if (commit && targets.length > 0) {
                 payload.deleted = await deleteEntriesBySourceAndWindow(AUTOWRITE_SOURCE, since, until);
             }
-            console.log(JSON.stringify(payload, null, 2));
+            console.log(jsonOut(payload, null, 2));
             process.exit(0);
         }
 
@@ -11726,11 +11736,11 @@ main().then(async () => {
                 ...(CLI_DEBUG && failure.stack ? { stack: failure.stack } : {}),
             },
         };
-        process.stderr.write(`${JSON.stringify(payload, null, 2)}\n`);
+        process.stderr.write(`${jsonOut(payload, null, 2)}\n`);
         process.exit(1);
     }
 
-    console.error(`${failLabel('ERROR')}${code ? ` [${code}]` : ''} ${message}`);
+    console.error(`${failLabel('ERROR')}${code ? ` [${code}]` : ''} ${redactDatabaseUrlsInText(message)}`);
     if (hints.length > 0) {
         console.error('');
         console.error('Possible fixes:');
@@ -11740,11 +11750,11 @@ main().then(async () => {
     }
     if (CLI_DEBUG && details && Object.keys(details).length > 0) {
         console.error('');
-        console.error(`${paint('[DEBUG]', 'gray')} ${JSON.stringify(details, null, 2)}`);
+        console.error(`${paint('[DEBUG]', 'gray')} ${jsonOut(details, null, 2)}`);
     }
     if (CLI_DEBUG && failure.stack) {
         console.error('');
-        console.error(failure.stack);
+        console.error(redactDatabaseUrlsInText(failure.stack));
     }
     process.exit(1);
 });
