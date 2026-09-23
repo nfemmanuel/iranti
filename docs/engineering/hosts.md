@@ -17,7 +17,7 @@ Every claim that depends on a vendor's current product state is cited. Treat unc
 1. **Tool access** — can the host call `iranti_attend` / `iranti_write` at all? (MCP transport, GPT Actions, API function calling)
 2. **Behavioral wiring** — will the host call `iranti_attend` *before responding* and `iranti_write` *after learning something*? This needs instruction injection (system prompt, custom instructions, rules files) or, better, deterministic hooks.
 
-A host with tool access but no behavioral wiring gives you a memory the model only consults when it feels like it. Hosts with hooks (Claude Code, Cursor) can make the loop deterministic. Everywhere else, we rely on instructions plus well-written tool descriptions.
+A host with tool access but no behavioral wiring gives you a memory the model only consults when it feels like it. Hosts with hooks can make part of the loop deterministic: Claude Code on every prompt, Cursor only at the start of each chat (see the Cursor profile). Everywhere else, we rely on instructions plus well-written tool descriptions.
 
 ---
 
@@ -36,7 +36,7 @@ A host with tool access but no behavioral wiring gives you a memory the model on
 | Gemini (web/app) | None for consumers (partner-only Spark connectors) | Saved Info / personal context | No third-party tools | **Not currently possible** (consumer); partial via Gemini Enterprise |
 | DeepSeek (web) | None native; third-party browser extension only | System-prompt field via extension only | No | **Workaround-only** |
 | DeepSeek (API) | n/a — OpenAI-compatible function calling | Full system prompt control | Yes, in your own harness | **Full** (via generic adapter) |
-| Cursor | stdio + SSE + Streamable HTTP | Rules + hooks (deterministic) | Yes — hooks can force `attend` | **Full** |
+| Cursor | stdio + SSE + Streamable HTTP | Rules + hooks (`sessionStart` only can add context) | Partly — `sessionStart` hook injects memory at chat start; per-turn `attend` is instruction-driven | **Full** |
 | Windsurf | stdio + SSE + Streamable HTTP | global_rules.md + workspace rules | Yes — instruction-driven | **Full** |
 | VS Code / GitHub Copilot | stdio + HTTP/SSE (agent mode) | copilot-instructions.md, instruction files | Yes — agent mode only | **Full** |
 | Generic API harness | n/a — function calling or vendor MCP-client features | Full system prompt control | Yes — you own the loop | **Full** (fallback for everything else) |
@@ -232,16 +232,24 @@ Two further constraints reported as of mid-2026: custom connectors have regional
 
 **MCP support.** Native: stdio, SSE, and Streamable HTTP; global `~/.cursor/mcp.json` and project `.cursor/mcp.json`, merged ([Cursor MCP docs](https://cursor.com/docs/mcp)). Note Cursor's practical cap on simultaneously active tools — keep iranti's tool count small (Phase 1's four tools are fine).
 
-**Behavioral wiring.** Two layers, one of them deterministic:
-- **Rules** (`.cursor/rules/`, global rules) — advisory instructions, same role as CLAUDE.md.
-- **Hooks** (since 1.7): `beforeSubmitPrompt`, `beforeMCPExecution`, `afterFileEdit`, `stop`, configured in JSON, scripts receive structured stdin and can inject an `agent_message` into context ([Cursor hooks docs](https://cursor.com/docs/hooks), [deep dive](https://blog.gitbutler.com/cursor-hooks-deep-dive)). A `beforeSubmitPrompt` hook can run `iranti_attend` out-of-band (the hook script can hit the iranti library or a local HTTP shim directly) and inject memory before the model responds — the same deterministic pattern as Claude Code, with the caveat that Cursor hooks can't invoke MCP tools natively, so the hook script talks to iranti itself.
+**Behavioral wiring.** Two layers, one of them deterministic, but only at chat start:
+- **Rules** (`.cursor/rules/*.mdc` with `alwaysApply: true`, or global rules) — advisory instructions, same role as CLAUDE.md.
+- **Hooks** (since 1.7), configured in `~/.cursor/hooks.json` or `<project>/.cursor/hooks.json` (`{ "version": 1, "hooks": { "<event>": [{ "command": "..." }] } }`); scripts get JSON on stdin and answer with JSON on stdout ([Cursor hooks docs](https://cursor.com/docs/hooks)). Only some events can add context, and `beforeSubmitPrompt` is **not** one of them:
+  - `sessionStart` output `{ "additional_context": "..." }` is added to the conversation's initial system context. This is the deterministic injection point. It runs once per chat and does not see the prompt.
+  - `beforeSubmitPrompt` output is only `{ "continue": bool, "user_message": "..." }`. It can allow or block a prompt; it cannot inject memory. (An earlier version of this doc said it could inject an `agent_message`; that was wrong.)
+  - `postToolUse` and `afterAgentThought` also accept `additional_context`, mid-turn.
+  - Cursor hooks can't invoke MCP tools natively, so a hook script talks to iranti itself (the library or a local HTTP shim).
+
+  Net effect: memory can be injected deterministically when a chat opens; recall later in the same chat depends on the rule telling the agent to call `iranti_attend` / `iranti_search`, as on instruction-only hosts.
 
 **Integration path.**
-1. Add iranti to `~/.cursor/mcp.json` (stdio).
-2. Add the iranti protocol to global Cursor rules.
-3. Optional hardening: a `beforeSubmitPrompt` hook script that queries iranti directly and injects facts/rules as `agent_message`.
+1. Add iranti to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (stdio).
+2. Add the iranti protocol as an always-applied rule (`.cursor/rules/iranti.mdc`).
+3. Hardening: a `sessionStart` hook script that queries iranti directly and returns the project's recent facts as `additional_context`.
 
-**Feasibility: Full** with Phase 1 stdio.
+**Status (2026-09-23).** This path is implemented on the published 0.4.x line as `iranti cursor-setup` + `iranti cursor-hook` (branch `feat/cursor-setup`, unreleased). Verified outside the Cursor app: MCP server launched from the generated `.cursor/mcp.json`, hook command run under bash, cmd and PowerShell, and a packed-tarball install. Not yet verified inside the Cursor app itself. The hook docs were checked against cursor.com/docs/hooks on the same date.
+
+**Feasibility: Full** with Phase 1 stdio (deterministic injection at chat start; per-turn attend is instruction-driven).
 
 ---
 
