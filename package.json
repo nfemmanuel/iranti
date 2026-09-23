@@ -10,6 +10,7 @@
     "dist/scripts/iranti-mcp.js",
     "dist/scripts/claude-code-memory-hook.js",
     "dist/scripts/codex-setup.js",
+    "dist/scripts/copilot-setup.js",
     "dist/scripts/cursor-setup.js",
     "dist/scripts/cursor-memory-hook.js",
     "dist/scripts/setup.js",
