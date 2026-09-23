@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSyncResolved } from '../src/lib/commandInvocation';
+import { hasInstalledIranti } from '../src/lib/installedIranti';
 import { writeProjectScaffoldCloseout } from '../src/lib/scaffoldCloseout';
 
 type SetupOptions = {
@@ -580,12 +581,8 @@ function ensureCodexHooksFeature(repoRoot: string): boolean {
 }
 
 function canUseInstalledIranti(repoRoot: string): boolean {
-    try {
-        run('iranti', ['mcp', '--help'], repoRoot);
-        return true;
-    } catch {
-        return false;
-    }
+    // Probe the `iranti` on PATH (what Codex will launch), not this package.
+    return hasInstalledIranti(['mcp', '--help'], { cwd: repoRoot });
 }
 
 function ensureCodexInstalled(repoRoot: string): void {

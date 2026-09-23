@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSyncResolved } from '../src/lib/commandInvocation';
+import { hasInstalledIranti } from '../src/lib/installedIranti';
 import { writeProjectScaffoldCloseout } from '../src/lib/scaffoldCloseout';
 
 type SetupOptions = {
@@ -112,30 +112,6 @@ function printHelp(): void {
         '  - Merges into any existing MCP config without removing other servers.',
         '  - Expected host pattern: run iranti_handshake at session start, run iranti_attend before each reply and before/after knowledge discovery, checkpoint at natural pauses or interrupted work, and write/checkpoint confirmed findings.',
     ].join('\n'));
-}
-
-function run(command: string, args: string[], cwd: string): string {
-    const result = spawnSyncResolved(command, args, {
-        cwd,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    const stdout = typeof result.stdout === 'string'
-        ? result.stdout.trim()
-        : Buffer.from(result.stdout ?? []).toString('utf8').trim();
-    const stderr = typeof result.stderr === 'string'
-        ? result.stderr.trim()
-        : Buffer.from(result.stderr ?? []).toString('utf8').trim();
-
-    if (result.error) {
-        throw result.error;
-    }
-
-    if (result.status !== 0) {
-        throw new Error(stderr || stdout || `${command} exited with status ${result.status}`);
-    }
-
-    return stdout;
 }
 
 function findPackageRoot(startDir: string): string {
@@ -650,12 +626,8 @@ function writeCopilotHooksConfig(projectEnv: string): WorkspaceFileResult {
 }
 
 function canUseInstalledIranti(repoRoot: string): boolean {
-    try {
-        run('iranti', ['mcp', '--help'], repoRoot);
-        return true;
-    } catch {
-        return false;
-    }
+    // Probe the `iranti` on PATH (what Copilot will launch), not this package.
+    return hasInstalledIranti(['mcp', '--help'], { cwd: repoRoot });
 }
 
 // ── Main ───────────────────────────────────────────────────────────────

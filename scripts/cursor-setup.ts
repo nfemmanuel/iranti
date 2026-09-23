@@ -15,7 +15,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { hasInstalledIranti } from '../src/lib/installedIranti';
 
 type SetupOptions = {
     name: string;
@@ -154,22 +154,12 @@ function findPackageRoot(startDir: string): string {
 }
 
 /**
- * Probe the `iranti` that Cursor will actually run: the one on PATH, through a
- * shell. (`spawnSyncResolved('iranti')` on Windows runs the package executing
- * this script, so from a repo build it would only ever answer about itself.)
  * Probe `cursor-hook`, not just `mcp`: an older global install (<= 0.4.1) has
  * `iranti mcp` but no `cursor-hook`, and a hook command that does not exist
  * would silently disable memory injection.
  */
 function canUseInstalledIranti(cwd: string): boolean {
-    const result = spawnSync(`iranti ${HOOK_MARKER} --help`, {
-        cwd,
-        shell: true,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-        timeout: 30_000,
-    });
-    return !result.error && result.status === 0 && result.stdout.includes('Cursor');
+    return hasInstalledIranti([HOOK_MARKER, '--help'], { cwd, expectStdout: 'Cursor' });
 }
 
 /**
