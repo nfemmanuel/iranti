@@ -330,6 +330,18 @@ export const INTEGRATIONS_HELP: HelpEntry[] = [
         scenario: 'Making GitHub Copilot CLI able to call Iranti tools from bound repos.',
     },
     {
+        command: 'iranti cursor-setup [--project-env <path>] [--agent cursor_agent] [--source Cursor] [--provider openai] [--local-script] [--no-hook]',
+        description: 'Scaffold Cursor files for one bound project: .cursor/mcp.json, an always-applied .cursor/rules/iranti.mdc protocol rule, and a sessionStart hook in .cursor/hooks.json.',
+        useWhen: 'Cursor Agent should call Iranti tools in this repo and each new chat should start with the Iranti memory brief injected.',
+        scenario: 'Letting Cursor and Claude Code share one memory for the same repo.',
+    },
+    {
+        command: 'iranti cursor-hook --event sessionStart [--project-env <path>]',
+        description: 'Run the Cursor sessionStart hook helper directly (reads Cursor hook JSON on stdin, prints {"additional_context": ...}).',
+        useWhen: 'you are debugging what Cursor injects at the start of a chat.',
+        scenario: 'Checking that the hook resolves the right project binding before opening Cursor.',
+    },
+    {
         command: 'iranti integrate claude [path] [--project-env <path>] [--force]',
         description: 'Alias for Claude setup.',
         useWhen: 'you prefer the integration verb but want the same behavior as `claude-setup`.',
@@ -488,6 +500,12 @@ export const INTEGRATE_HELP: HelpEntry[] = [
         description: 'Alias for GitHub Copilot CLI MCP setup.',
         useWhen: 'you want Copilot integration but prefer the integration command group naming.',
         scenario: 'Registering Iranti with the global Copilot MCP config and scaffolding workspace files.',
+    },
+    {
+        command: 'iranti integrate cursor [--project-env <path>] [--local-script] [--no-hook]',
+        description: 'Alias for Cursor setup.',
+        useWhen: 'you want Cursor integration but prefer the integration command group naming.',
+        scenario: 'Scaffolding .cursor/mcp.json, rules, and the sessionStart hook for one bound repo.',
     },
 ];
 

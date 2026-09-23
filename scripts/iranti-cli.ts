@@ -11594,6 +11594,16 @@ async function main(): Promise<void> {
         return;
     }
 
+    if (args.command === 'cursor-setup') {
+        await handoffToScript('cursor-setup', process.argv.slice(3));
+        return;
+    }
+
+    if (args.command === 'cursor-hook') {
+        await handoffToScript('cursor-memory-hook', process.argv.slice(3));
+        return;
+    }
+
     if (args.command === 'copilot-setup') {
         await handoffToScript('copilot-setup', process.argv.slice(3));
         return;
@@ -11669,7 +11679,11 @@ async function main(): Promise<void> {
             await handoffToScript('copilot-setup', process.argv.slice(4));
             return;
         }
-        throw new Error(`Unknown integrate target '${args.subcommand ?? ''}'. Use 'claude', 'codex', or 'copilot'.`);
+        if (args.subcommand === 'cursor') {
+            await handoffToScript('cursor-setup', process.argv.slice(4));
+            return;
+        }
+        throw new Error(`Unknown integrate target '${args.subcommand ?? ''}'. Use 'claude', 'codex', 'copilot', or 'cursor'.`);
     }
 
     if (args.command === 'ui') {
